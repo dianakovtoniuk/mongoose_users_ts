@@ -32,6 +32,13 @@ UserSchema.virtual('postCount').get(function () {
   return this.posts.length;
 });
 
+UserSchema.pre('deleteOne', { document: true, query: false }, async function () {
+  // Looked up by name to avoid a direct dependency between the models
+  const BlogPost = model('blogPost');
+
+  await BlogPost.deleteMany({ _id: { $in: this.blogPosts } });
+});
+
 const User = model<IUser, UserModel>('user', UserSchema);
 
 export default User;
