@@ -5,8 +5,12 @@ before(async () => {
 });
 
 beforeEach(async () => {
-  // The collection does not exist before the first run
-  await mongoose.connection.collections.users?.drop().catch(() => {});
+  const { users, comments, blogposts } = mongoose.connection.collections;
+
+  // Collections may not exist before the first run
+  for (const collection of [users, comments, blogposts]) {
+    await collection?.drop().catch(() => {});
+  }
 });
 
 after(async () => {

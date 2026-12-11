@@ -5,6 +5,7 @@ export interface IUser {
   name: string;
   posts: Types.DocumentArray<Post>;
   likes?: number;
+  blogPosts: Types.Array<Types.ObjectId>;
 }
 
 interface UserVirtuals {
@@ -23,7 +24,8 @@ const UserSchema = new Schema<IUser, UserModel, {}, {}, UserVirtuals>({
     required: [true, 'Name is required.']
   },
   posts: [PostSchema],
-  likes: Number
+  likes: Number,
+  blogPosts: [{ type: Schema.Types.ObjectId, ref: 'blogPost' }]
 });
 
 UserSchema.virtual('postCount').get(function () {
