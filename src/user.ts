@@ -3,11 +3,17 @@ import PostSchema, { Post } from './post';
 
 export interface IUser {
   name: string;
-  postCount?: number;
   posts: Types.DocumentArray<Post>;
+  likes?: number;
 }
 
-const UserSchema = new Schema<IUser>({
+interface UserVirtuals {
+  postCount: number;
+}
+
+type UserModel = Model<IUser, {}, {}, UserVirtuals>;
+
+const UserSchema = new Schema<IUser, UserModel, {}, {}, UserVirtuals>({
   name: {
     type: String,
     validate: {
@@ -16,10 +22,14 @@ const UserSchema = new Schema<IUser>({
     },
     required: [true, 'Name is required.']
   },
-  postCount: Number,
-  posts: [PostSchema]
+  posts: [PostSchema],
+  likes: Number
 });
 
-const User: Model<IUser> = model<IUser>('user', UserSchema);
+UserSchema.virtual('postCount').get(function () {
+  return this.posts.length;
+});
+
+const User = model<IUser, UserModel>('user', UserSchema);
 
 export default User;
