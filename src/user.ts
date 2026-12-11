@@ -1,8 +1,10 @@
-import { Schema, model, Model } from 'mongoose';
+import { Schema, model, Model, Types } from 'mongoose';
+import PostSchema, { Post } from './post';
 
 export interface IUser {
   name: string;
   postCount?: number;
+  posts: Types.DocumentArray<Post>;
 }
 
 const UserSchema = new Schema<IUser>({
@@ -14,7 +16,8 @@ const UserSchema = new Schema<IUser>({
     },
     required: [true, 'Name is required.']
   },
-  postCount: Number
+  postCount: Number,
+  posts: [PostSchema]
 });
 
 const User: Model<IUser> = model<IUser>('user', UserSchema);
